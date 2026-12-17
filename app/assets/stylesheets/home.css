@@ -1,0 +1,15 @@
+.home {
+  max-width: 52rem;
+  margin: auto;
+  padding: 1rem;
+  color: #17334a;
+  font-family: system-ui, sans-serif;
+  line-height: 1.8;
+}
+.home header { color: #07665e; font-weight: bold; font-size: 1.2rem; }
+.home section { margin: 3rem 0 2rem; }
+.home h1 { font-size: clamp(1.6rem, 5vw, 2.6rem); margin: 0; }
+.home .entries { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
+.home article { display: flex; flex-direction: column; background: #eff7f6; border-radius: 1rem; padding: 1.5rem; }
+.home h2 { margin: 0; font-size: 1.15rem; }
+.home button { margin-top: auto; padding: .7rem; color: #425c63; background: #dae8e7; border: 0; border-radius: .5rem; font: inherit; }
