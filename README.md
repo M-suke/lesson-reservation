@@ -107,3 +107,19 @@ Railsの採用バージョンは実装開始時にサポート期間を確認し
 ## ER図
 
 [レッスン予約のER図を見る](./lesson-er-runteq.png)
+
+## 開発環境の起動
+
+Docker Desktopを起動し、リポジトリのルートで以下を実行します。
+
+```sh
+sh setup-dev.sh
+```
+
+Rails 8.1系の開発環境を構築します。
+必要なgemをインストールしてMySQL 8.4の開発用DBを準備します。
+起動後に http://localhost:3000 を開きます。
+
+次回からは `docker compose up web` で起動できます。
+終了するときは Ctrl+C を押し、`docker compose down` を実行します。
+Composeの接続情報はローカル開発専用です。

@@ -1,0 +1,5 @@
+FROM ruby:3.4-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends default-libmysqlclient-dev pkg-config libyaml-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && gem install rails -v '~> 8.1.0' --no-document
+WORKDIR /app
