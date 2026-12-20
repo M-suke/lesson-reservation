@@ -25,6 +25,9 @@
   <body>
     <header class="site-header">
       <%= link_to "♫　レッスン予約", root_path %>
+      <% if @current_user %>
+        <%= button_to "ログアウト", session_path, method: :delete, class: "logout" %>
+      <% end %>
     </header>
     <main>
       <% if notice.present? %>

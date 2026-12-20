@@ -11,6 +11,6 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   resources :schools, only: [ :new, :create ]
-  resource :session, only: [ :new, :create ]
+  resource :session, only: [ :new, :create, :destroy ]
   root "home#index"
 end
