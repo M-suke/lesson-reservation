@@ -1,0 +1,22 @@
+<% content_for :title, "ログイン｜レッスン予約" %>
+<section class="registration">
+  <h1>ログイン</h1>
+  <% if @schools.empty? %>
+    <p>まだ教室が登録されていません。先生はスクールを開設してください。</p>
+    <%= link_to "スクール開設", new_school_path %>
+  <% else %>
+    <%= form_with scope: :session, url: session_path do |f| %>
+      <fieldset>
+        <legend>先生・予約者共通</legend>
+        <%= f.label :school_id, "教室" %>
+        <%= f.collection_select :school_id, @schools, :id, ->(school) { "#{school.name}（ID #{school.id}）" },
+                                { prompt: "教室を選択してください", selected: @school_id }, required: true %>
+        <%= f.label :email, "メールアドレス" %>
+        <%= f.email_field :email, value: @email, required: true, autocomplete: "username" %>
+        <%= f.label :password, "パスワード" %>
+        <%= f.password_field :password, required: true, autocomplete: "current-password" %>
+      </fieldset>
+      <%= f.submit "ログイン", class: "primary-action" %>
+    <% end %>
+  <% end %>
+</section>
