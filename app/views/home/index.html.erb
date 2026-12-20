@@ -6,15 +6,23 @@
       初回のレッスンを待たずに、受講者ごとに週の上限まで予約できます。</p>
   </section>
   <div class="entries">
-    <article>
-      <h2>教室に参加済みの方</h2>
-      <p>先生も予約者も、登録した教室のアカウントでログインします。</p>
-      <button disabled>ログイン（準備中）</button>
-    </article>
-    <article>
-      <h2>教室を始める先生へ</h2>
-      <p>スクールを開設し、先生や予約者を招待して、週ごとの時間割を公開できます。</p>
-      <%= link_to "スクール開設", new_school_path, class: "primary-action" %>
-    </article>
+    <% if @current_user %>
+      <article>
+        <h2><%= @current_user.teacher? ? "先生用メニュー" : "予約者用メニュー" %></h2>
+        <p><%= @current_user.school.name %> ／ <%= @current_user.name %>さん</p>
+        <p><%= @current_user.teacher? ? "時間割の管理は準備中です。" : "レッスンの予約は準備中です。" %></p>
+      </article>
+    <% else %>
+      <article>
+        <h2>教室に参加済みの方</h2>
+        <p>先生も予約者も、登録した教室のアカウントでログインします。</p>
+        <%= link_to "ログイン", new_session_path, class: "primary-action" %>
+      </article>
+      <article>
+        <h2>教室を始める先生へ</h2>
+        <p>スクールを開設し、先生や予約者を招待して、週ごとの時間割を公開できます。</p>
+        <%= link_to "スクール開設", new_school_path, class: "primary-action" %>
+      </article>
+    <% end %>
   </div>
 </div>
