@@ -1,0 +1,33 @@
+body {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+  color: #17334a;
+  font-family: system-ui, sans-serif;
+  line-height: 1.8;
+}
+
+.site-header a {
+  color: #07665e;
+  font-size: 1.2rem;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.site-footer {
+  margin-top: 3rem;
+  border-top: 1px solid #dae8e7;
+  padding-top: 1rem;
+  color: #425c63;
+  font-size: .875rem;
+}
+
+.flash {
+  padding: .75rem 1rem;
+  border-left: .25rem solid;
+  border-radius: .25rem;
+  overflow-wrap: anywhere;
+}
+
+.flash-notice { color: #07665e; background: #eff7f6; }
+.flash-alert { color: #922c23; background: #fff1ef; }
