@@ -6,6 +6,6 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "main h1", "今週は、いつ通う？"
     assert_select "main button", /ログイン/
-    assert_select "main button", /スクール開設/
+    assert_select "main a[href=?]", new_school_path, "スクール開設"
   end
 end
