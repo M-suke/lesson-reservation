@@ -15,6 +15,14 @@ class ApplicationController < ActionController::Base
     no_store
   end
 
+  def current_school
+    @current_user.school
+  end
+
+  def require_teacher
+    head :forbidden unless @current_user.teacher?
+  end
+
   def require_login
     redirect_to new_session_path, alert: "ログインしてください。" unless @current_user
   end

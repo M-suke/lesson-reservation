@@ -10,7 +10,11 @@
       <article>
         <h2><%= @current_user.teacher? ? "先生用メニュー" : "予約者用メニュー" %></h2>
         <p><%= @current_user.school.name %> ／ <%= @current_user.name %>さん</p>
-        <p><%= @current_user.teacher? ? "時間割の管理は準備中です。" : "レッスンの予約は準備中です。" %></p>
+        <% if @current_user.teacher? %>
+          <%= link_to "教室設定を確認する", school_path(@current_user.school_id), class: "primary-action" %>
+        <% else %>
+          <p>レッスンの予約は準備中です。</p>
+        <% end %>
       </article>
     <% else %>
       <article>
