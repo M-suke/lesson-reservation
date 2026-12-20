@@ -1,4 +1,13 @@
 class SchoolsController < ApplicationController
+  before_action :require_login, only: :show
+  before_action :require_teacher, only: :show
+
+  def show
+    return head :not_found unless params[:id] == @current_user.school_id.to_s
+
+    @school = current_school
+  end
+
   def new
     @school = School.new(weekly_limit: 2, reservation_day: 3, reservation_time: "20:00")
     @teacher = @school.users.build(role: :teacher)
