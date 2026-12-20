@@ -1,0 +1,38 @@
+.primary-action {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: auto;
+  padding: .7rem;
+  border: 0;
+  border-radius: .5rem;
+  background: #07665e;
+  color: white;
+  text-align: center;
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+}
+.primary-action:hover { background: #054e48; }
+.registration { max-width: 32rem; margin: 2rem auto; }
+.registration fieldset {
+  min-width: 0;
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem 1.5rem;
+  border: 1px solid #b8d4d0;
+  border-radius: .75rem;
+}
+.registration legend { font-weight: bold; color: #07665e; }
+.registration label { display: block; margin-top: .75rem; }
+.registration fieldset :is(input, select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: .5rem;
+  border: 1px solid #738e91;
+  border-radius: .4rem;
+  font: inherit;
+  background: white;
+  color: inherit;
+}
+.registration .field_with_errors input { border-color: #922c23; }
