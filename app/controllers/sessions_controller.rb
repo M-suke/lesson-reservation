@@ -1,4 +1,11 @@
 class SessionsController < ApplicationController
+  before_action :require_login, only: :destroy
+
+  def destroy
+    reset_session
+    redirect_to new_session_path, status: :see_other, notice: "ログアウトしました。"
+  end
+
   def new
     @schools = School.order(:name, :id)
   end

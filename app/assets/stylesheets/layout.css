@@ -7,6 +7,26 @@ body {
   line-height: 1.8;
 }
 
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.site-header .logout {
+  color: #07665e;
+  background: white;
+  border: 1px solid currentColor;
+  border-radius: .5rem;
+  padding: .4rem .8rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.site-header .logout:hover { background: #eff7f6; }
+
 .site-header a {
   color: #07665e;
   font-size: 1.2rem;
