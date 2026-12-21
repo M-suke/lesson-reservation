@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   resources :invitations, only: [ :new, :create ]
   get "join", to: "invitation_registrations#new", as: :join
   post "join", to: "invitation_registrations#create"
+  patch "students/selection", to: "students#select_student", as: :student_selection
   resources :students, only: [ :new, :create ]
   root "home#index"
 end

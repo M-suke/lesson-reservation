@@ -14,6 +14,15 @@ class StudentsController < ApplicationController
     end
   end
 
+  def select_student
+    id = params[:student_id].to_s
+    student = @current_user.students.find_by(id: id) if id.match?(/\A[1-9]\d{0,18}\z/)
+    return head :not_found unless student
+
+    session[:student_id] = student.id
+    redirect_to root_path, status: :see_other
+  end
+
   private
 
   def require_member
