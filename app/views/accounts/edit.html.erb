@@ -20,5 +20,17 @@
     </fieldset>
     <%= f.submit "変更を保存する", class: "primary-action" %>
   <% end %>
+  <%= form_with scope: :password, url: password_path, method: :patch do |f| %>
+    <fieldset>
+      <legend>パスワード変更</legend>
+      <%= f.label :current_password, "現在のパスワード" %>
+      <%= f.password_field :current_password, required: true, autocomplete: "current-password" %>
+      <%= f.label :password, "新しいパスワード（8文字以上・72バイト以内）" %>
+      <%= f.password_field :password, required: true, minlength: 8, autocomplete: "new-password" %>
+      <%= f.label :password_confirmation, "新しいパスワード（確認）" %>
+      <%= f.password_field :password_confirmation, required: true, autocomplete: "new-password" %>
+    </fieldset>
+    <%= f.submit "パスワードを変更する", class: "primary-action" %>
+  <% end %>
   <p><%= link_to "メニューに戻る", root_path %></p>
 </section>
