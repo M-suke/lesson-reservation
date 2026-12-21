@@ -1,0 +1,11 @@
+<fieldset>
+  <legend>教室の設定</legend>
+  <%= f.label :name, "スクール名" %>
+  <%= f.text_field :name, required: true, maxlength: 255 %>
+  <%= f.label :weekly_limit, "受講者1人あたりの週の予約上限（回）" %>
+  <%= f.number_field :weekly_limit, required: true, min: 1 %>
+  <%= f.label :reservation_day, "翌週分の予約受付を開始する曜日" %>
+  <%= f.select :reservation_day, %w[日 月 火 水 木 金 土].each_with_index.map { |day, i| ["#{day}曜日", i] } %>
+  <%= f.label :reservation_time, "受付開始時刻（日本時間）" %>
+  <%= f.time_field :reservation_time, required: true %>
+</fieldset>

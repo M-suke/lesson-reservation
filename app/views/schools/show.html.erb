@@ -8,5 +8,6 @@
     <dt>翌週分の予約受付開始（日本時間）</dt>
     <dd>毎週<%= %w[日 月 火 水 木 金 土].fetch(@school.reservation_day) %>曜日 <%= @school.reservation_time.strftime("%H:%M") %></dd>
   </dl>
+  <%= link_to "教室設定を変更する", edit_school_path(@school), class: "primary-action" %>
   <%= link_to "先生用メニューに戻る", root_path %>
 </section>
