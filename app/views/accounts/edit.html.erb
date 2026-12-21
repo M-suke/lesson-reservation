@@ -1,0 +1,24 @@
+<% content_for :title, "アカウント設定｜レッスン予約" %>
+<section class="registration">
+  <h1>アカウント設定</h1>
+  <p>メールアドレスを変更すると、次回から新しいアドレスでログインします。</p>
+  <%= form_with model: @current_user, url: account_path do |f| %>
+    <fieldset>
+      <legend><%= @current_user.school.name %></legend>
+      <%= f.label :name, "氏名" %>
+      <%= f.text_field :name, required: true, maxlength: 255, autocomplete: "name" %>
+      <% if @current_user.errors[:name].any? %>
+        <p class="flash flash-alert" role="alert">氏名を255文字以内で入力してください。</p>
+      <% end %>
+      <%= f.label :email, "メールアドレス" %>
+      <%= f.email_field :email, required: true, maxlength: 255, autocomplete: "email" %>
+      <% if @current_user.errors.of_kind?(:email, :taken) %>
+        <p class="flash flash-alert" role="alert">この教室ではすでに使われているメールアドレスです。</p>
+      <% elsif @current_user.errors[:email].any? %>
+        <p class="flash flash-alert" role="alert">正しいメールアドレスを255文字以内で入力してください。</p>
+      <% end %>
+    </fieldset>
+    <%= f.submit "変更を保存する", class: "primary-action" %>
+  <% end %>
+  <p><%= link_to "メニューに戻る", root_path %></p>
+</section>
