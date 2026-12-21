@@ -1,5 +1,6 @@
 class User < ApplicationRecord
   belongs_to :school
+  has_many :students
   has_secure_password
   enum :role, { teacher: 0, member: 1 }
   normalizes :email, with: ->(email) { email.strip.downcase }

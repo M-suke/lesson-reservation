@@ -1,0 +1,28 @@
+<% content_for :title, "受講者登録｜レッスン予約" %>
+<section class="registration">
+  <h1>受講者登録</h1>
+  <p>レッスンに通う方を1人ずつ登録してください。ご自身も通う場合は、ご自身の氏名も登録してください。</p>
+  <h2>登録済みの受講者</h2>
+  <% students = @current_user.students.order(:id) %>
+  <% if students.empty? %>
+    <p>まだ受講者がいません。</p>
+  <% else %>
+    <ul>
+      <% students.each do |student| %>
+        <li><%= student.name %></li>
+      <% end %>
+    </ul>
+  <% end %>
+  <%= form_with model: @student do |f| %>
+    <fieldset>
+      <legend>受講者を追加</legend>
+      <%= f.label :name, "受講者の氏名" %>
+      <%= f.text_field :name, required: true, maxlength: 255, autocomplete: "off" %>
+      <% if @student.errors[:name].any? %>
+        <p class="flash flash-alert" role="alert">氏名を255文字以内で入力してください。</p>
+      <% end %>
+    </fieldset>
+    <%= f.submit "登録する", class: "primary-action" %>
+  <% end %>
+  <p><%= link_to "予約者用メニューに戻る", root_path %></p>
+</section>
