@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_070000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_073000) do
   create_table "invitations", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "school_id", null: false
     t.integer "role", null: false
@@ -59,8 +59,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_070000) do
     t.index ["school_id", "email"], name: "index_users_on_school_id_and_email", unique: true
   end
 
+  create_table "weekly_schedules", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "school_id", null: false
+    t.date "week_start_date", null: false
+    t.datetime "published_at"
+    t.datetime "reservation_starts_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["school_id", "week_start_date"], name: "index_weekly_schedules_on_school_id_and_week_start_date", unique: true
+  end
+
   add_foreign_key "invitations", "schools"
   add_foreign_key "rooms", "schools"
   add_foreign_key "students", "users"
   add_foreign_key "users", "schools"
+  add_foreign_key "weekly_schedules", "schools"
 end
