@@ -14,5 +14,7 @@ Rails.application.routes.draw do
   resource :session, only: [ :new, :create, :destroy ]
   resource :account, only: [ :edit, :update ]
   resource :password, only: :update
+  resources :invitations, only: [ :new, :create ]
+  get "join", to: "invitations#join", as: :join
   root "home#index"
 end
