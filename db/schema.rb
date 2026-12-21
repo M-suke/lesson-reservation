@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_070000) do
   create_table "invitations", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "school_id", null: false
     t.integer "role", null: false
@@ -21,6 +21,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_130000) do
     t.datetime "updated_at", null: false
     t.index ["school_id"], name: "index_invitations_on_school_id"
     t.index ["token_digest"], name: "index_invitations_on_token_digest", unique: true
+  end
+
+  create_table "rooms", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "school_id", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["school_id", "name"], name: "index_rooms_on_school_id_and_name", unique: true
   end
 
   create_table "schools", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -52,6 +60,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_130000) do
   end
 
   add_foreign_key "invitations", "schools"
+  add_foreign_key "rooms", "schools"
   add_foreign_key "students", "users"
   add_foreign_key "users", "schools"
 end
