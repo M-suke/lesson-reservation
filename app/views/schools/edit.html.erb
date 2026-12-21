@@ -1,0 +1,23 @@
+<% content_for :title, "教室設定の変更｜レッスン予約" %>
+<section class="registration">
+  <h1>教室設定の変更</h1>
+  <p>受付開始の曜日・時刻を変更しても、公開済みの時間割の受付開始日時は変わりません。</p>
+  <% if @school.errors.any? %>
+    <div class="flash-alert" role="alert">
+      <% if @school.errors[:weekly_limit].any? %>
+        <p>週の予約上限は1以上の整数で入力してください。</p>
+      <% end %>
+      <% if @school.errors[:name].any? %>
+        <p>スクール名は1〜255文字で入力してください。</p>
+      <% end %>
+      <% if @school.errors[:reservation_day].any? || @school.errors[:reservation_time].any? %>
+        <p>受付開始の曜日と時刻を確認してください。</p>
+      <% end %>
+    </div>
+  <% end %>
+  <%= form_with model: @school do |f| %>
+    <%= render "settings", f: f %>
+    <%= f.submit "変更を保存する", class: "primary-action" %>
+  <% end %>
+  <%= link_to "変更せずに戻る", school_path(@school) %>
+</section>
