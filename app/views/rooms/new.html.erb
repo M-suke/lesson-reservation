@@ -1,0 +1,29 @@
+<% content_for :title, "会場登録｜レッスン予約" %>
+<section class="registration">
+  <h1>レッスン会場の登録</h1>
+  <p><%= @current_user.school.name %></p>
+  <%= form_with model: @room do |f| %>
+    <fieldset>
+      <legend>新しい会場</legend>
+      <%= f.label :name, "会場名" %>
+      <%= f.text_field :name, required: true, maxlength: 255, placeholder: "例：A室" %>
+      <% if @room.errors.any? %>
+        <p class="flash-alert" role="alert">
+          <%= @room.errors.of_kind?(:name, :taken) ? "この会場名はすでに登録されています。" : "会場名は1〜255文字で入力してください。" %>
+        </p>
+      <% end %>
+    </fieldset>
+    <%= f.submit "会場を登録する", class: "primary-action" %>
+  <% end %>
+  <h2>登録済みの会場</h2>
+  <% if @rooms.blank? %>
+    <p>まだ会場がありません。</p>
+  <% else %>
+    <ul>
+      <% @rooms.each do |room| %>
+        <li><%= room.name %></li>
+      <% end %>
+    </ul>
+  <% end %>
+  <%= link_to "教室設定に戻る", school_path(@current_user.school_id) %>
+</section>
