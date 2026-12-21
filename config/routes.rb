@@ -13,5 +13,6 @@ Rails.application.routes.draw do
   resources :schools, only: [ :new, :create, :show ]
   resource :session, only: [ :new, :create, :destroy ]
   resource :account, only: [ :edit, :update ]
+  resource :password, only: :update
   root "home#index"
 end
