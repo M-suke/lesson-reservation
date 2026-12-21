@@ -1,0 +1,24 @@
+<% content_for :title, "招待URLの発行｜レッスン予約" %>
+<section class="registration">
+  <h1>招待URLの発行</h1>
+  <p><%= @current_user.school.name %> に招待します。先生を選ぶと、招待された方も先生を招待できます。</p>
+  <% if @invitation %>
+    <p role="status" class="flash flash-notice"><%= @invitation.teacher? ? "先生" : "予約者" %>用のURLを発行しました。</p>
+    <%= label_tag :invitation_url, "招待URL" %>
+    <%= text_field_tag :invitation_url, @invitation_url, readonly: true %>
+    <p>有効期限は<%= @invitation.expires_at.in_time_zone("Tokyo").strftime("%Y年%m月%d日 %H:%M") %>（日本時間）です。</p>
+    <p>この画面を離れる前にURLをコピーし、招待する本人だけに共有してください。</p>
+    <%= link_to "別の招待URLを発行する", new_invitation_path %>
+  <% else %>
+    <%= form_with scope: :invitation, url: invitations_path do |f| %>
+      <fieldset>
+        <legend>招待する方の役割</legend>
+        <%= f.label :role, "役割" %>
+        <%= f.select :role, [ [ "予約者", "member" ], [ "先生", "teacher" ] ], { prompt: "選択してください" }, required: true %>
+      </fieldset>
+      <p>招待URLは発行から7日間有効です。</p>
+      <%= f.submit "招待URLを発行する", class: "primary-action" %>
+    <% end %>
+  <% end %>
+  <p><%= link_to "先生用メニューに戻る", root_path %></p>
+</section>

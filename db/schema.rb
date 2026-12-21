@@ -10,7 +10,19 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_080000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_123000) do
+  create_table "invitations", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "school_id", null: false
+    t.integer "role", null: false
+    t.string "token_digest", limit: 64, null: false
+    t.datetime "expires_at", null: false
+    t.datetime "used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["school_id"], name: "index_invitations_on_school_id"
+    t.index ["token_digest"], name: "index_invitations_on_token_digest", unique: true
+  end
+
   create_table "schools", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.integer "weekly_limit", null: false
@@ -31,5 +43,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_080000) do
     t.index ["school_id", "email"], name: "index_users_on_school_id_and_email", unique: true
   end
 
+  add_foreign_key "invitations", "schools"
   add_foreign_key "users", "schools"
 end
