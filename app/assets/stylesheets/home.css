@@ -4,3 +4,7 @@
 .home article { display: flex; flex-direction: column; background: #eff7f6; border-radius: 1rem; padding: 1.5rem; }
 .home h2 { margin: 0; font-size: 1.15rem; }
 .home button { margin-top: auto; padding: .7rem; color: #425c63; background: #dae8e7; border: 0; border-radius: .5rem; font: inherit; }
+
+.home article form:has(select) { display: grid; gap: .5rem; margin-bottom: 1rem; }
+.home article form :is(select, input[type="submit"]) { min-width: 0; padding: .65rem; font: inherit; border: 1px solid #427672; border-radius: .5rem; }
+.home article form input[type="submit"] { background: white; color: #054e48; cursor: pointer; }
