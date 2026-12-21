@@ -1,0 +1,33 @@
+<% content_for :title, "招待から登録｜レッスン予約" %>
+<section class="registration">
+  <h1>招待から登録</h1>
+  <p><%= @invitation.school.name %>（ID <%= @invitation.school_id %>）に
+    <strong><%= @invitation.teacher? ? "先生" : "予約者" %></strong>として参加します。</p>
+  <% if @user.errors.any? %>
+    <div class="flash flash-alert" role="alert">
+      <% if @user.errors[:name].any? %><p>氏名を255文字以内で入力してください。</p><% end %>
+      <% if @user.errors.of_kind?(:email, :taken) %>
+        <p>この教室ではすでに使われているメールアドレスです。</p>
+      <% elsif @user.errors[:email].any? %>
+        <p>正しいメールアドレスを255文字以内で入力してください。</p>
+      <% end %>
+      <% if @user.errors[:password].any? %><p>パスワードは8文字以上・72バイト以内で入力してください。</p><% end %>
+      <% if @user.errors[:password_confirmation].any? %><p>同じパスワードを2回入力してください。</p><% end %>
+    </div>
+  <% end %>
+  <%= form_with model: @user, url: join_path do |f| %>
+    <%= hidden_field_tag :token, @token %>
+    <fieldset>
+      <legend>アカウント情報</legend>
+      <%= f.label :name, "氏名" %>
+      <%= f.text_field :name, required: true, maxlength: 255, autocomplete: "name" %>
+      <%= f.label :email, "メールアドレス" %>
+      <%= f.email_field :email, required: true, maxlength: 255, autocomplete: "email" %>
+      <%= f.label :password, "パスワード（8文字以上・72バイト以内）" %>
+      <%= f.password_field :password, required: true, minlength: 8, autocomplete: "new-password" %>
+      <%= f.label :password_confirmation, "パスワード（確認）" %>
+      <%= f.password_field :password_confirmation, required: true, autocomplete: "new-password" %>
+    </fieldset>
+    <%= f.submit "登録する", class: "primary-action" %>
+  <% end %>
+</section>

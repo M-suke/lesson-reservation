@@ -1,10 +1,5 @@
 class InvitationsController < ApplicationController
-  before_action :require_login, :require_teacher, only: [ :new, :create ]
-
-  def join
-    no_store
-    render plain: "招待URLからの登録は準備中です。"
-  end
+  before_action :require_login, :require_teacher
 
   def new
   end

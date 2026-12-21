@@ -15,6 +15,7 @@ Rails.application.routes.draw do
   resource :account, only: [ :edit, :update ]
   resource :password, only: :update
   resources :invitations, only: [ :new, :create ]
-  get "join", to: "invitations#join", as: :join
+  get "join", to: "invitation_registrations#new", as: :join
+  post "join", to: "invitation_registrations#create"
   root "home#index"
 end
