@@ -1,0 +1,10 @@
+<% content_for :title, "週間時間割｜レッスン予約" %>
+<section class="registration">
+  <h1>週間時間割（<%= @schedule.published_at ? "公開済み" : "下書き" %>）</h1>
+  <p><%= @schedule.school.name %></p>
+  <% @schedule.days.each do |day| %>
+    <h2><%= day.strftime("%Y/%m/%d") %>（<%= %w[日 月 火 水 木 金 土][day.wday] %>）</h2>
+    <p>レッスン枠はありません。</p>
+  <% end %>
+  <%= link_to "下書き一覧に戻る", new_weekly_schedule_path %>
+</section>

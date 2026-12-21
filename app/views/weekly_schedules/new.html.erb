@@ -1,0 +1,29 @@
+<% content_for :title, "週間時間割の作成｜レッスン予約" %>
+<section class="registration">
+  <h1>週間時間割の作成</h1>
+  <p>月曜日から日曜日までの時間割を作ります。下書きは先生だけが確認できます。</p>
+  <%= form_with model: @schedule do |f| %>
+    <fieldset>
+      <legend>対象の週</legend>
+      <%= f.label :week_start_date, "週の開始日（月曜日）" %>
+      <%= f.date_field :week_start_date, required: true %>
+      <% if @schedule.errors.any? %>
+        <p class="flash-alert" role="alert">
+          <%= @schedule.errors.of_kind?(:week_start_date, :taken) ? "この週の時間割は作成済みです。" : "月曜日の日付を選んでください。" %>
+        </p>
+      <% end %>
+    </fieldset>
+    <%= f.submit "下書きを作成する", class: "primary-action" %>
+  <% end %>
+  <h2>下書き一覧</h2>
+  <% if @drafts.blank? %>
+    <p>下書きはありません。</p>
+  <% else %>
+    <ul>
+      <% @drafts.each do |draft| %>
+        <li><%= link_to "#{draft.days.first}（月）〜#{draft.days.last}（日）", draft %></li>
+      <% end %>
+    </ul>
+  <% end %>
+  <%= link_to "先生用メニューに戻る", root_path %>
+</section>

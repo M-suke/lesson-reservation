@@ -1,4 +1,5 @@
 class School < ApplicationRecord
+  has_many :weekly_schedules
   has_many :rooms
   has_many :users, inverse_of: :school
 
