@@ -7,7 +7,11 @@
     <% if @by_day[day] %>
       <% @by_day[day].each do |lesson| %>
         <p><%= lesson.starts_at.in_time_zone("Tokyo").strftime("%H:%M") %>〜<%= lesson.ends_at.in_time_zone("Tokyo").strftime("%H:%M") %>
-          ／ <%= lesson.teacher.name %> ／ <%= lesson.room.name %> ／ 定員<%= lesson.capacity %>人</p>
+          ／ <%= lesson.teacher.name %> ／ <%= lesson.room.name %> ／ 定員<%= lesson.capacity %>人
+          <% unless @schedule.published_at %>
+            <%= link_to "編集", edit_weekly_schedule_lesson_path(@schedule, lesson) %>
+          <% end %>
+        </p>
       <% end %>
     <% else %>
       <p>レッスン枠はありません。</p>
