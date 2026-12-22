@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "レッスン枠の登録・編集", type: :request do
+RSpec.describe "レッスン枠の登録・編集・削除", type: :request do
   let(:settings) { { weekly_limit: 3, reservation_day: 3, reservation_time: "20:00" } }
   let(:school) { School.create!(**settings, name: "東教室") }
   let(:other) { School.create!(**settings, name: "西教室") }
@@ -86,7 +86,7 @@ RSpec.describe "レッスン枠の登録・編集", type: :request do
     expect(Lesson.count).to eq(0)
   end
 
-  describe "下書きの編集" do
+  describe "下書きの編集と削除" do
     let!(:lesson) do
       schedule.lessons.create!(teacher: teacher, room: room, capacity: 3,
         starts_at: Time.utc(2026, 12, 27, 23), ends_at: Time.utc(2026, 12, 28))
@@ -158,6 +158,58 @@ RSpec.describe "レッスン枠の登録・編集", type: :request do
       patch path, params: { lesson: fields.merge(capacity: 4) }
       expect(response).to have_http_status(:forbidden)
       expect(lesson.reload.capacity).to eq(3)
+    end
+
+    it "日時を確認して選んだ枠だけを削除する" do
+      login_as(:teacher)
+      remaining = schedule.lessons.create!(teacher: teacher, room: room, capacity: 1,
+        starts_at: lesson.starts_at + 1.day, ends_at: lesson.ends_at + 1.day)
+      get weekly_schedule_path(schedule)
+      expect(response.body).to include("2026/12/28 08:00〜09:00", "この枠を削除する")
+      delete path, params: { version: lesson.updated_at.iso8601(6) }
+      expect(response).to redirect_to(weekly_schedule_path(schedule))
+      expect(schedule.lessons.reload.sole).to eq(remaining)
+    end
+
+    it "他の先生が変更した枠を古い確認画面から削除できない" do
+      login_as(:teacher)
+      version = lesson.updated_at.iso8601(6)
+      lesson.update!(capacity: 4, updated_at: 1.minute.from_now)
+      delete path, params: { version: version }
+      expect(response).to redirect_to(weekly_schedule_path(schedule))
+      expect(lesson.reload.capacity).to eq(4)
+    end
+
+    it "公開後は削除ボタンを隠し、削除も拒否する" do
+      login_as(:teacher)
+      schedule.update!(published_at: Time.current)
+      get weekly_schedule_path(schedule)
+      expect(response.body).not_to include("この枠を削除する")
+      delete path, params: { version: lesson.updated_at.iso8601(6) }
+      expect(response).to have_http_status(:not_found)
+      expect(Lesson.exists?(lesson.id)).to be(true)
+    end
+
+    it "他教室の枠はURLの時間割を変えても削除できない" do
+      login_as(:teacher)
+      foreign = other.weekly_schedules.create!(week_start_date: schedule.week_start_date)
+      target = foreign.lessons.create!(teacher: make_user(other, :teacher), room: other.rooms.create!(name: "西室"),
+        starts_at: lesson.starts_at, ends_at: lesson.ends_at, capacity: 1)
+      [ foreign, schedule ].each do |week|
+        delete weekly_schedule_lesson_path(week, target), params: { version: target.updated_at.iso8601(6) }
+        expect(response).to have_http_status(:not_found)
+      end
+      expect(Lesson.exists?(target.id)).to be(true)
+    end
+
+    it "未ログイン時と予約者の削除を拒否する" do
+      version = lesson.updated_at.iso8601(6)
+      delete path, params: { version: version }
+      expect(response).to redirect_to(new_session_path)
+      login_as(:member)
+      delete path, params: { version: version }
+      expect(response).to have_http_status(:forbidden)
+      expect(Lesson.exists?(lesson.id)).to be(true)
     end
   end
 end
