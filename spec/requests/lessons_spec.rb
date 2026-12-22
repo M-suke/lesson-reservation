@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "レッスン枠の登録", type: :request do
+RSpec.describe "レッスン枠の登録・編集", type: :request do
   let(:settings) { { weekly_limit: 3, reservation_day: 3, reservation_time: "20:00" } }
   let(:school) { School.create!(**settings, name: "東教室") }
   let(:other) { School.create!(**settings, name: "西教室") }
@@ -84,5 +84,80 @@ RSpec.describe "レッスン枠の登録", type: :request do
     submit
     expect(response).to have_http_status(:forbidden)
     expect(Lesson.count).to eq(0)
+  end
+
+  describe "下書きの編集" do
+    let!(:lesson) do
+      schedule.lessons.create!(teacher: teacher, room: room, capacity: 3,
+        starts_at: Time.utc(2026, 12, 27, 23), ends_at: Time.utc(2026, 12, 28))
+    end
+    let(:path) { weekly_schedule_lesson_path(schedule, lesson) }
+    let(:edit_path) { edit_weekly_schedule_lesson_path(schedule, lesson) }
+
+    it "現在の日時を日本時間で表示し、同じ枠の全項目を変更する" do
+      login_as(:teacher)
+      get weekly_schedule_path(schedule)
+      expect(response.body).to include(edit_path)
+      get edit_path
+      expect(response.body).to include('value="08:00"', 'value="09:00"', "変更を保存する")
+      new_teacher = school.users.find_by!(email: "test@example.com")
+      new_room = school.rooms.create!(name: "B室")
+      patch path, params: { lesson: { day: "2027-01-03", start_time: "13:30", end_time: "14:30",
+        teacher_id: new_teacher.id, room_id: new_room.id, capacity: 5 } }
+      expect(response).to redirect_to(weekly_schedule_path(schedule))
+      expect(schedule.lessons.reload.sole).to eq(lesson)
+      expect(lesson.reload).to have_attributes(teacher: new_teacher, room: new_room, capacity: 5,
+        starts_at: Time.utc(2027, 1, 3, 4, 30), ends_at: Time.utc(2027, 1, 3, 5, 30))
+    end
+
+    it "不正な入力では編集画面を再表示し、元の枠を維持する" do
+      login_as(:teacher)
+      original = lesson.attributes
+      [ { day: "2027-01-04" }, { end_time: "07:00" }, { capacity: 0 },
+        { teacher_id: make_user(other, :teacher).id }, { teacher_id: make_user(school, :member).id },
+        { room_id: other.rooms.create!(name: "他室").id } ].each do |input|
+        patch path, params: { lesson: fields.merge(input) }
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("変更を保存する")
+        expect(lesson.reload.attributes).to eq(original)
+      end
+    end
+
+    it "他教室の枠は自教室の時間割に紐づけ直しても編集できない" do
+      login_as(:teacher)
+      foreign = other.weekly_schedules.create!(week_start_date: schedule.week_start_date)
+      target = foreign.lessons.create!(teacher: make_user(other, :teacher), room: other.rooms.create!(name: "西室"),
+        starts_at: lesson.starts_at, ends_at: lesson.ends_at, capacity: 1)
+      [ foreign, schedule ].each do |week|
+        get edit_weekly_schedule_lesson_path(week, target)
+        expect(response).to have_http_status(:not_found)
+        patch weekly_schedule_lesson_path(week, target), params: { lesson: fields }
+        expect(response).to have_http_status(:not_found)
+      end
+      expect(target.reload.capacity).to eq(1)
+    end
+
+    it "公開後は編集リンクを隠し、開いていたフォームからも更新できない" do
+      login_as(:teacher)
+      get edit_path
+      expect(response).to have_http_status(:ok)
+      schedule.update!(published_at: Time.current)
+      get weekly_schedule_path(schedule)
+      expect(response.body).not_to include(edit_path)
+      get edit_path
+      expect(response).to have_http_status(:not_found)
+      patch path, params: { lesson: fields.merge(capacity: 4) }
+      expect(response).to have_http_status(:not_found)
+      expect(lesson.reload.capacity).to eq(3)
+    end
+
+    it "未ログイン時と予約者の更新を拒否する" do
+      patch path, params: { lesson: fields.merge(capacity: 4) }
+      expect(response).to redirect_to(new_session_path)
+      login_as(:member)
+      patch path, params: { lesson: fields.merge(capacity: 4) }
+      expect(response).to have_http_status(:forbidden)
+      expect(lesson.reload.capacity).to eq(3)
+    end
   end
 end
