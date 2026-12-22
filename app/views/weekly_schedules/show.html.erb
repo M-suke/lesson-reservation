@@ -4,7 +4,17 @@
   <p><%= @schedule.school.name %></p>
   <% @schedule.days.each do |day| %>
     <h2><%= day.strftime("%Y/%m/%d") %>（<%= %w[日 月 火 水 木 金 土][day.wday] %>）</h2>
-    <p>レッスン枠はありません。</p>
+    <% if @by_day[day] %>
+      <% @by_day[day].each do |lesson| %>
+        <p><%= lesson.starts_at.in_time_zone("Tokyo").strftime("%H:%M") %>〜<%= lesson.ends_at.in_time_zone("Tokyo").strftime("%H:%M") %>
+          ／ <%= lesson.teacher.name %> ／ <%= lesson.room.name %> ／ 定員<%= lesson.capacity %>人</p>
+      <% end %>
+    <% else %>
+      <p>レッスン枠はありません。</p>
+    <% end %>
+    <% unless @schedule.published_at %>
+      <p><%= link_to "レッスン枠を追加", new_weekly_schedule_lesson_path(@schedule, day: day.iso8601) %></p>
+    <% end %>
   <% end %>
   <%= link_to "下書き一覧に戻る", new_weekly_schedule_path %>
 </section>

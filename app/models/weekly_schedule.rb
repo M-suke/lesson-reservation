@@ -1,5 +1,6 @@
 class WeeklySchedule < ApplicationRecord
   belongs_to :school
+  has_many :lessons
 
   validates :week_start_date, presence: true, uniqueness: { scope: :school_id }
   validate :starts_on_monday

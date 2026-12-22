@@ -21,6 +21,9 @@ class WeeklySchedulesController < ApplicationController
 
   def show
     @schedule = current_school.weekly_schedules.find(params[:id])
+    @by_day = @schedule.lessons.includes(:teacher, :room).order(:starts_at).group_by do |lesson|
+      lesson.starts_at.in_time_zone("Tokyo").to_date
+    end
   end
 
   private
