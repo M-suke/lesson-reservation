@@ -12,6 +12,15 @@
             <%= link_to "編集", edit_weekly_schedule_lesson_path(@schedule, lesson) %>
           <% end %>
         </p>
+        <% unless @schedule.published_at %>
+          <details>
+            <summary>削除の確認</summary>
+            <p><%= lesson.starts_at.in_time_zone("Tokyo").strftime("%Y/%m/%d %H:%M") %>〜<%= lesson.ends_at.in_time_zone("Tokyo").strftime("%H:%M") %>
+              ／ <%= lesson.teacher.name %> ／ <%= lesson.room.name %> ／ 定員<%= lesson.capacity %>人の枠を削除しますか？</p>
+            <%= button_to "この枠を削除する", weekly_schedule_lesson_path(@schedule, lesson),
+                          method: :delete, params: { version: lesson.updated_at.iso8601(6) } %>
+          </details>
+        <% end %>
       <% end %>
     <% else %>
       <p>レッスン枠はありません。</p>

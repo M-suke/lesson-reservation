@@ -1,6 +1,6 @@
 class LessonsController < ApplicationController
   before_action :require_login, :require_teacher, :load_draft
-  before_action :load_lesson, only: [ :edit, :update ]
+  before_action :load_lesson, only: [ :edit, :update, :destroy ]
 
   def new
     @lesson = @schedule.lessons.build
@@ -21,6 +21,24 @@ class LessonsController < ApplicationController
 
   def update
     save_lesson(:edit, "レッスン枠を変更しました。")
+  end
+
+  def destroy
+    deleted = @schedule.with_lock do
+      next false if @schedule.published_at
+
+      @lesson.with_lock do
+        next false unless params[:version] == @lesson.updated_at.iso8601(6)
+
+        @lesson.destroy!
+      end
+    end
+
+    if deleted
+      redirect_to @schedule, status: :see_other, notice: "レッスン枠を削除しました。"
+    else
+      redirect_to @schedule, status: :see_other, alert: "時間割が更新されたため削除できませんでした。内容を確認してください。"
+    end
   end
 
   private
