@@ -76,4 +76,76 @@ RSpec.describe "週間時間割の下書き", type: :request do
     expect(response).to have_http_status(:forbidden)
     expect(school.weekly_schedules.count).to eq(1)
   end
+
+  describe "時間割の公開" do
+    include ActiveSupport::Testing::TimeHelpers
+
+    let(:week) { school.weekly_schedules.create!(week_start_date: monday) }
+    let(:path) { publish_weekly_schedule_path(week) }
+
+    def prepare_week
+      login_as(:teacher)
+      week.lessons.create!(teacher: school.users.sole, room: school.rooms.create!(name: "A室"),
+        starts_at: Time.utc(2026, 12, 28, 1), ends_at: Time.utc(2026, 12, 28, 2), capacity: 2)
+    end
+
+    it "前週の水曜20時を保存し、設定変更や再送後も確定日時を維持する" do
+      travel_to Time.utc(2026, 12, 21)
+      prepare_week
+      get weekly_schedule_path(week)
+      expect(response.body).to include("この週を公開する", "2026/12/23 20:00")
+      patch path
+      expect(response).to redirect_to(weekly_schedule_path(week))
+      expect(week.reload.published_at).to eq(Time.current)
+      expect(week.reservation_starts_at).to eq(Time.utc(2026, 12, 23, 11))
+      school.update!(reservation_day: 0, reservation_time: "12:00")
+      travel 1.day
+      patch path
+      follow_redirect!
+      expect(response.body).to include("2026/12/23 20:00", "2026/12/21 09:00")
+      expect(response.body).not_to include("この週を公開する", "レッスン枠を追加")
+      get new_weekly_schedule_path
+      expect(response.body).to include("公開済みの時間割", weekly_schedule_path(week))
+    end
+
+    it "日曜の深夜を対象週の直前の日曜日として扱う" do
+      travel_to Time.utc(2026, 12, 20)
+      prepare_week
+      school.update!(reservation_day: 0, reservation_time: "00:15")
+      patch path
+      expect(week.reload.reservation_starts_at).to eq(Time.utc(2026, 12, 26, 15, 15))
+    end
+
+    it "予定後の公開では公開時刻から受け付ける" do
+      travel_to Time.utc(2026, 12, 24)
+      prepare_week
+      patch path
+      expect(week.reload.reservation_starts_at).to eq(Time.current)
+      expect(week.published_at).to eq(Time.current)
+    end
+
+    it "空の週は公開しない" do
+      login_as(:teacher)
+      patch path
+      follow_redirect!
+      expect(response.body).to include("先にレッスン枠を登録してください")
+      expect(week.reload.published_at).to be_nil
+    end
+
+    it "他教室の先生は公開できない" do
+      login_as(:teacher)
+      foreign = other.weekly_schedules.create!(week_start_date: monday)
+      patch publish_weekly_schedule_path(foreign)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "未ログインと予約者の公開を拒否する" do
+      patch path
+      expect(response).to redirect_to(new_session_path)
+      login_as(:member)
+      patch path
+      expect(response).to have_http_status(:forbidden)
+      expect(week.reload.published_at).to be_nil
+    end
+  end
 end

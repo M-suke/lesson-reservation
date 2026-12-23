@@ -29,5 +29,19 @@
       <p><%= link_to "レッスン枠を追加", new_weekly_schedule_lesson_path(@schedule, day: day.iso8601) %></p>
     <% end %>
   <% end %>
-  <%= link_to "下書き一覧に戻る", new_weekly_schedule_path %>
+  <% if @schedule.published_at %>
+    <p>公開日時（日本時間）<%= @schedule.published_at.in_time_zone("Tokyo").strftime("%Y/%m/%d %H:%M") %></p>
+    <p>予約受付開始（日本時間）<%= @schedule.reservation_starts_at&.in_time_zone("Tokyo")&.strftime("%Y/%m/%d %H:%M") || "未設定" %></p>
+  <% elsif @by_day.any? %>
+    <details>
+      <summary>公開前に確認する</summary>
+      <% planned = @schedule.planned_start %>
+      <p>予約受付開始（日本時間）<%= planned.future? ? planned.strftime("%Y/%m/%d %H:%M") : "公開と同時" %></p>
+      <p>公開後はこの週のレッスン枠と受付開始日時を変更できません。</p>
+      <%= button_to "この週を公開する", publish_weekly_schedule_path(@schedule), method: :patch %>
+    </details>
+  <% else %>
+    <p>レッスン枠を登録すると公開できます。</p>
+  <% end %>
+  <%= link_to "時間割一覧に戻る", new_weekly_schedule_path %>
 </section>
