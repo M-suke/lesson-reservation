@@ -11,6 +11,7 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   resources :weekly_schedules, only: [ :new, :create, :show ] do
+    patch :publish, on: :member
     resources :lessons, only: [ :new, :create, :edit, :update, :destroy ]
   end
   resources :rooms, only: [ :new, :create ]

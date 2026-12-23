@@ -26,9 +26,22 @@ class WeeklySchedulesController < ApplicationController
     end
   end
 
+  def publish
+    schedule = current_school.weekly_schedules.find(params[:id])
+    case schedule.publish!
+    when :success
+      redirect_to schedule, status: :see_other, notice: "時間割を公開しました。"
+    when :empty
+      redirect_to schedule, status: :see_other, alert: "先にレッスン枠を登録してください。"
+    when :published
+      redirect_to schedule, status: :see_other, notice: "この時間割はすでに公開されています。"
+    end
+  end
+
   private
 
   def load_drafts
+    @published = current_school.weekly_schedules.where.not(published_at: nil).order(week_start_date: :desc)
     @drafts = current_school.weekly_schedules.where(published_at: nil).order(week_start_date: :desc)
   end
 

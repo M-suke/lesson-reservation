@@ -25,5 +25,13 @@
       <% end %>
     </ul>
   <% end %>
+  <% if @published.any? %>
+    <h2>公開済みの時間割</h2>
+    <ul>
+      <% @published.each do |week| %>
+        <li><%= link_to "#{week.days.first}（月）〜#{week.days.last}（日）", week %></li>
+      <% end %>
+    </ul>
+  <% end %>
   <%= link_to "先生用メニューに戻る", root_path %>
 </section>
