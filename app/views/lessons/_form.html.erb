@@ -5,7 +5,11 @@
     <p>先に<%= link_to "会場を登録", new_room_path %>してください。</p>
   <% else %>
     <%= form_with model: [@schedule, @lesson] do |f| %>
-      <% if @lesson.errors.any? %>
+      <% if @lesson.errors[:base].any? %>
+        <% @lesson.errors[:base].each do |message| %>
+          <p class="flash-alert" role="alert"><%= message %></p>
+        <% end %>
+      <% elsif @lesson.errors.any? %>
         <p class="flash-alert" role="alert">日時・担当講師・会場・定員を確認してください。終了は開始より後、定員は1人以上の整数で指定してください。</p>
       <% end %>
       <fieldset>
