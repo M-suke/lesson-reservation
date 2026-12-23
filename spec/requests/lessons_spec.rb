@@ -94,6 +94,57 @@ RSpec.describe "レッスン枠の登録・編集・削除", type: :request do
     let(:path) { weekly_schedule_lesson_path(schedule, lesson) }
     let(:edit_path) { edit_weekly_schedule_lesson_path(schedule, lesson) }
 
+    it "同じ講師または同じ会場が重なる場合に理由を表示する" do
+      login_as(:teacher)
+      second_room = school.rooms.create!(name: "B室")
+      second_teacher = school.users.find_by!(email: "test@example.com")
+      submit(room_id: second_room.id, start_time: "07:30", end_time: "08:01")
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("担当講師が別のレッスン")
+      expect(response.body).not_to include("会場が別のレッスン")
+      submit(teacher_id: second_teacher.id, start_time: "08:59", end_time: "09:30")
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("会場が別のレッスン")
+      expect(response.body).not_to include("担当講師が別のレッスン")
+      expect(schedule.lessons.reload.sole).to eq(lesson)
+    end
+
+    it "完全一致、既存枠を含む場合、既存枠に含まれる場合を拒否する" do
+      login_as(:teacher)
+      [ [ "08:00", "09:00" ], [ "07:30", "09:30" ], [ "08:10", "08:50" ] ].each do |from, to|
+        submit(start_time: from, end_time: to)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("担当講師が別のレッスン", "会場が別のレッスン")
+      end
+      expect(schedule.lessons.reload.sole).to eq(lesson)
+    end
+
+    it "講師と会場が両方異なれば同じ時間に開講できる" do
+      login_as(:teacher)
+      submit(teacher_id: school.users.find_by!(email: "test@example.com").id,
+        room_id: school.rooms.create!(name: "B室").id)
+      expect(response).to redirect_to(weekly_schedule_path(schedule))
+      expect(schedule.lessons.count).to eq(2)
+    end
+
+    it "直前と直後の連続枠は登録できる" do
+      login_as(:teacher)
+      submit(start_time: "07:00", end_time: "08:00")
+      submit(start_time: "09:00", end_time: "10:00")
+      expect(schedule.lessons.count).to eq(3)
+    end
+
+    it "編集対象自身は除外し、別の枠と重なる変更では元の時刻を保つ" do
+      login_as(:teacher)
+      patch path, params: { lesson: fields.merge(capacity: 6) }
+      expect(lesson.reload.capacity).to eq(6)
+      submit(start_time: "09:00", end_time: "10:00")
+      patch path, params: { lesson: fields.merge(end_time: "09:01") }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("担当講師が別のレッスン", "会場が別のレッスン")
+      expect(lesson.reload.ends_at).to eq(Time.utc(2026, 12, 28))
+    end
+
     it "現在の日時を日本時間で表示し、同じ枠の全項目を変更する" do
       login_as(:teacher)
       get weekly_schedule_path(schedule)
