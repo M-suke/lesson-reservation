@@ -2,6 +2,10 @@
   <h1>週間レッスン一覧</h1>
   <p><%= @week.school.name %>（日本時間）</p>
   <p>予約受付開始：<%= @week.reservation_starts_at&.in_time_zone("Tokyo")&.strftime("%Y/%m/%d %H:%M") || "未設定" %></p>
+  <% if @student %>
+    <p><%= @student.name %>さんのこの週の残り回数：<%= @remaining %>回</p>
+  <% end %>
+  <%= link_to @student ? "受講者を変更する" : "受講者を選択する", root_path %>
   <% @week.days.each do |day| %>
     <h2><%= day.strftime("%Y/%m/%d") %>（<%= %w[日 月 火 水 木 金 土][day.wday] %>）</h2>
     <% if @by_day[day].blank? %>
@@ -10,10 +14,16 @@
     <% @by_day.fetch(day, []).each do |lesson| %>
       <p><%= lesson.starts_at.in_time_zone("Tokyo").strftime("%H:%M") %>〜<%= lesson.ends_at.in_time_zone("Tokyo").strftime("%H:%M") %>
         ／ <%= lesson.teacher.name %> ／ <%= lesson.room.name %></p>
+      <% seats = lesson.capacity - @counts.fetch(lesson.id, 0) %>
+      <p><%= seats.positive? ? "残席：#{seats}人" : "満席" %></p>
+      <% booked = @booked.include?(lesson.id) %>
+      <% if booked %>
+        <p>予約済み</p>
+      <% end %>
       <% status = lesson.reception_status %>
       <% if status == :open %>
         <p>受付中</p>
-        <% if @student %>
+        <% if @student && !booked && seats.positive? && @remaining.positive? %>
           <%= button_to "予約内容を確認する", timetable_preview_path(@week, lesson), method: :post %>
         <% end %>
       <% else %>
