@@ -26,7 +26,7 @@
             <% end %>
           <% end %>
           <%= link_to "受講者を登録する", new_student_path, class: "primary-action" %>
-          <p>レッスンの予約は準備中です。</p>
+          <p><%= link_to "公開された時間割を見る", timetables_path %></p>
         <% end %>
       </article>
     <% else %>

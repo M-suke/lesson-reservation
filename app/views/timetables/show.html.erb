@@ -1,0 +1,16 @@
+<section class="registration">
+  <h1>週間レッスン一覧</h1>
+  <p><%= @week.school.name %>（日本時間）</p>
+  <p>予約受付開始：<%= @week.reservation_starts_at&.in_time_zone("Tokyo")&.strftime("%Y/%m/%d %H:%M") || "未設定" %></p>
+  <% @week.days.each do |day| %>
+    <h2><%= day.strftime("%Y/%m/%d") %>（<%= %w[日 月 火 水 木 金 土][day.wday] %>）</h2>
+    <% if @by_day[day].blank? %>
+      <p>レッスンはありません。</p>
+    <% end %>
+    <% @by_day.fetch(day, []).each do |lesson| %>
+      <p><%= lesson.starts_at.in_time_zone("Tokyo").strftime("%H:%M") %>〜<%= lesson.ends_at.in_time_zone("Tokyo").strftime("%H:%M") %>
+        ／ <%= lesson.teacher.name %> ／ <%= lesson.room.name %></p>
+    <% end %>
+  <% end %>
+  <%= link_to "時間割一覧に戻る", timetables_path %>
+</section>

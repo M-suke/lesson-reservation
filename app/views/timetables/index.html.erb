@@ -1,0 +1,10 @@
+<section class="registration">
+  <h1>公開された時間割</h1>
+  <% if @weeks.empty? %>
+    <p>公開された時間割はありません。</p>
+  <% end %>
+  <% @weeks.each do |week| %>
+    <p><%= link_to "#{week.days.first}（月）〜#{week.days.last}（日）", timetable_path(week) %></p>
+  <% end %>
+  <%= link_to "予約者用メニューに戻る", root_path %>
+</section>
