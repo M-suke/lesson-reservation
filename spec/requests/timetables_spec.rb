@@ -61,4 +61,44 @@ RSpec.describe "予約者の時間割", type: :request do
     get timetables_path
     expect(response).to have_http_status(:forbidden)
   end
+
+  describe "受付期間" do
+    let(:path) { timetable_preview_path(week, lesson) }
+
+    before do
+      login(member)
+      patch student_selection_path, params: { student_id: member.students.create!(name: "本人").id }
+    end
+
+    it "受付開始からレッスン直前までだけ確認できる" do
+      week.publish!
+      travel_to week.reservation_starts_at - 1.second
+      get timetable_path(week)
+      expect(response.body).to include("受付開始前")
+      post path
+      expect(response).to have_http_status(:forbidden)
+      travel 1.second
+      get timetable_path(week)
+      expect(response.body).to include(path)
+      post path
+      expect(response.body).to include("受講者：本人")
+      travel_to lesson.starts_at - 1.second
+      post path
+      expect(response).to have_http_status(:ok)
+      travel 1.second
+      post path
+      expect(response).to have_http_status(:forbidden)
+      get timetable_path(week)
+      expect(response.body).to include("受付終了")
+    end
+
+    it "下書きへの直接送信を拒否し、公開が遅れれば公開時から受け付ける" do
+      travel_to Time.utc(2026, 12, 24)
+      post path
+      expect(response).to have_http_status(:not_found)
+      week.publish!
+      post path
+      expect(response).to have_http_status(:ok)
+    end
+  end
 end

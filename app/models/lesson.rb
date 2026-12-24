@@ -7,6 +7,15 @@ class Lesson < ApplicationRecord
   validates :starts_at, :ends_at, presence: true
   validate :check_school, :check_times, :check_overlap
 
+  def reception_status(now = Time.current)
+    week = weekly_schedule
+    return :closed if now >= starts_at
+    return :waiting unless week.published_at && week.published_at <= now &&
+      week.reservation_starts_at && week.reservation_starts_at <= now
+
+    :open
+  end
+
   private
 
   def check_school
