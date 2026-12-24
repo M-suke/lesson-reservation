@@ -1,0 +1,8 @@
+<section class="registration">
+  <h1>予約内容の確認</h1>
+  <p>受講者：<%= @student.name %></p>
+  <p><%= @lesson.starts_at.in_time_zone("Tokyo").strftime("%Y/%m/%d %H:%M") %>〜<%= @lesson.ends_at.in_time_zone("Tokyo").strftime("%H:%M") %>（日本時間）</p>
+  <p><%= @lesson.teacher.name %> ／ <%= @lesson.room.name %></p>
+  <p>まだ予約は確定していません。</p>
+  <%= link_to "時間割に戻る", timetable_path(@week) %>
+</section>

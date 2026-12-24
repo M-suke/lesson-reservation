@@ -7,9 +7,18 @@ class TimetablesController < ApplicationController
 
   def show
     @week = published_weeks.find(params[:id])
+    @student = @current_user.students.find_by(id: session[:student_id])
     @by_day = @week.lessons.includes(:teacher, :room).order(:starts_at).group_by do |lesson|
       lesson.starts_at.in_time_zone("Tokyo").to_date
     end
+  end
+
+  def preview
+    @week = published_weeks.find(params[:timetable_id])
+    @lesson = @week.lessons.find(params[:lesson_id])
+    return head :forbidden unless @lesson.reception_status == :open
+
+    @student = @current_user.students.find(session[:student_id])
   end
 
   private

@@ -10,6 +10,15 @@
     <% @by_day.fetch(day, []).each do |lesson| %>
       <p><%= lesson.starts_at.in_time_zone("Tokyo").strftime("%H:%M") %>〜<%= lesson.ends_at.in_time_zone("Tokyo").strftime("%H:%M") %>
         ／ <%= lesson.teacher.name %> ／ <%= lesson.room.name %></p>
+      <% status = lesson.reception_status %>
+      <% if status == :open %>
+        <p>受付中</p>
+        <% if @student %>
+          <%= button_to "予約内容を確認する", timetable_preview_path(@week, lesson), method: :post %>
+        <% end %>
+      <% else %>
+        <p><%= status == :waiting ? "受付開始前" : "受付終了" %></p>
+      <% end %>
     <% end %>
   <% end %>
   <%= link_to "時間割一覧に戻る", timetables_path %>
