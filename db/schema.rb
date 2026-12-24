@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_060000) do
   create_table "invitations", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "school_id", null: false
     t.integer "role", null: false
@@ -35,6 +35,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_110000) do
     t.index ["room_id"], name: "index_lessons_on_room_id"
     t.index ["teacher_id"], name: "index_lessons_on_teacher_id"
     t.index ["weekly_schedule_id"], name: "index_lessons_on_weekly_schedule_id"
+  end
+
+  create_table "reservations", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "student_id", null: false
+    t.bigint "lesson_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["lesson_id"], name: "index_reservations_on_lesson_id"
+    t.index ["student_id", "lesson_id"], name: "index_reservations_on_student_id_and_lesson_id", unique: true
   end
 
   create_table "rooms", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -87,6 +96,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_110000) do
   add_foreign_key "lessons", "rooms"
   add_foreign_key "lessons", "users", column: "teacher_id"
   add_foreign_key "lessons", "weekly_schedules"
+  add_foreign_key "reservations", "lessons"
+  add_foreign_key "reservations", "students"
   add_foreign_key "rooms", "schools"
   add_foreign_key "students", "users"
   add_foreign_key "users", "schools"

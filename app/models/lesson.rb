@@ -1,4 +1,5 @@
 class Lesson < ApplicationRecord
+  has_many :reservations
   belongs_to :weekly_schedule
   belongs_to :teacher, class_name: "User"
   belongs_to :room

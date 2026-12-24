@@ -101,4 +101,63 @@ RSpec.describe "予約者の時間割", type: :request do
       expect(response).to have_http_status(:ok)
     end
   end
+
+  describe "残席と週の残り回数" do
+    let(:self_student) { member.students.create!(name: "本人") }
+    let(:child) { member.students.create!(name: "子ども") }
+    let(:preview) { timetable_preview_path(week, lesson) }
+
+    before do
+      week.publish!
+      travel_to week.reservation_starts_at
+      login(member)
+    end
+
+    def select_and_view(student)
+      patch student_selection_path, params: { student_id: student.id }
+      get timetable_path(week)
+    end
+
+    it "受講者ごとに回数を集計し、予約済みと満席を区別する" do
+      Reservation.create!(student: self_student, lesson: lesson)
+      select_and_view(self_student)
+      expect(response.body).to include("本人さんのこの週の残り回数：1回", "残席：1人", "予約済み")
+      expect(response.body).not_to include(preview)
+      post preview
+      expect(response).to redirect_to(timetable_path(week))
+      select_and_view(child)
+      expect(response.body).to include("子どもさんのこの週の残り回数：2回", "残席：1人", preview)
+      Reservation.create!(student: member.students.create!(name: "兄"), lesson: lesson)
+      get timetable_path(week)
+      expect(response.body).to include("満席")
+      expect(response.body).not_to include(preview)
+      post preview
+      expect(response).to redirect_to(timetable_path(week))
+    end
+
+    it "他週を除き、開始済みの枠も週上限に含める" do
+      prior = school.weekly_schedules.create!(week_start_date: monday - 7, published_at: Time.current)
+      earlier = prior.lessons.create!(teacher: teacher, room: lesson.room, capacity: 2,
+        starts_at: lesson.starts_at - 7.days, ends_at: lesson.ends_at - 7.days)
+      Reservation.create!(student: child, lesson: earlier)
+      select_and_view(child)
+      expect(response.body).to include("残り回数：2回")
+      school.update!(weekly_limit: 1)
+      later = week.lessons.create!(teacher: teacher, room: lesson.room, capacity: 2,
+        starts_at: lesson.starts_at + 1.day, ends_at: lesson.ends_at + 1.day)
+      Reservation.create!(student: child, lesson: lesson)
+      travel_to lesson.ends_at
+      get timetable_path(week)
+      expect(response.body).to include("残り回数：0回", "残席：2人")
+      expect(response.body).not_to include("予約内容を確認する")
+      post timetable_preview_path(week, later)
+      expect(response).to redirect_to(timetable_path(week))
+    end
+
+    it "未選択時は残席だけを表示する" do
+      get timetable_path(week)
+      expect(response.body).to include("残席：2人", "受講者を選択する")
+      expect(response.body).not_to include("残り回数", preview)
+    end
+  end
 end
