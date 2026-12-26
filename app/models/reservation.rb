@@ -21,6 +21,16 @@ class Reservation < ApplicationRecord
     :duplicate
   end
 
+  def cancel
+    # 予約確定と同じ順にロックし、待機中に開始時刻を過ぎた場合も取り消さない。
+    student.with_lock do
+      lesson.lock!
+      next false if lesson.starts_at <= Time.current
+
+      self.class.where(id: id, student_id: student_id, lesson_id: lesson_id).delete_all == 1
+    end
+  end
+
   private
 
   def same_school

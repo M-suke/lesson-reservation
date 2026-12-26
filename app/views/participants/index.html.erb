@@ -1,0 +1,19 @@
+<section class="registration">
+  <h1>今日の参加者</h1>
+  <p><%= @today.strftime("%Y/%m/%d") %>（日本時間）</p>
+  <% if @lessons.empty? %>
+    <p>今日のレッスンはありません。</p>
+  <% end %>
+  <% @lessons.each do |lesson| %>
+    <article>
+      <h2><%= lesson.starts_at.in_time_zone("Tokyo").strftime("%H:%M") %>〜<%= lesson.ends_at.in_time_zone("Tokyo").strftime("%H:%M") %> ／ <%= lesson.room.name %></h2>
+      <p>担当：<%= lesson.teacher.name %> ／ 参加者：<%= lesson.reservations.size %>人</p>
+      <ul>
+        <% lesson.reservations.each do |reservation| %>
+          <li><%= reservation.student.name %></li>
+        <% end %>
+      </ul>
+    </article>
+  <% end %>
+  <%= link_to "ホームに戻る", root_path %>
+</section>
