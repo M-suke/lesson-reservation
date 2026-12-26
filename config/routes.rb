@@ -10,6 +10,8 @@ Rails.application.routes.draw do
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   # Defines the root path route ("/")
+  resources :participants, only: :index
+  resources :reservations, only: [ :index, :destroy ]
   resources :timetables, only: [ :index, :show ] do
     resources :reservations, only: :create
     post "lessons/:lesson_id/preview", to: "timetables#preview", as: :preview

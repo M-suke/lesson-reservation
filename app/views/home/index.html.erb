@@ -12,6 +12,7 @@
         <p><%= @current_user.school.name %> ／ <%= @current_user.name %>さん</p>
         <p><%= link_to "アカウント設定", edit_account_path %></p>
         <% if @current_user.teacher? %>
+          <p><%= link_to "今日の参加者を見る", participants_path %></p>
           <p><%= link_to "先生・予約者を招待する", new_invitation_path %></p>
           <p><%= link_to "週間時間割を作成・確認する", new_weekly_schedule_path %></p>
           <%= link_to "教室設定を確認する", school_path(@current_user.school_id), class: "primary-action" %>
@@ -26,6 +27,7 @@
             <% end %>
           <% end %>
           <%= link_to "受講者を登録する", new_student_path, class: "primary-action" %>
+          <p><%= link_to "予約一覧を見る", reservations_path %></p>
           <p><%= link_to "公開された時間割を見る", timetables_path %></p>
         <% end %>
       </article>

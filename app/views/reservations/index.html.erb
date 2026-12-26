@@ -1,0 +1,27 @@
+<section class="registration">
+  <h1>予約一覧</h1>
+  <p>登録した受講者全員の予約です（日本時間）。</p>
+  <% if @reservations.empty? %>
+    <p>予約はありません。</p>
+  <% end %>
+  <% @reservations.each do |reservation| %>
+    <% lesson = reservation.lesson %>
+    <% date_time = lesson.starts_at.in_time_zone("Tokyo").strftime("%Y/%m/%d %H:%M") %>
+    <article>
+      <h2><%= reservation.student.name %>さん</h2>
+      <p><%= date_time %>〜<%= lesson.ends_at.in_time_zone("Tokyo").strftime("%H:%M") %></p>
+      <p>担当：<%= lesson.teacher.name %> ／ 会場：<%= lesson.room.name %></p>
+      <% if lesson.starts_at > Time.current %>
+        <details>
+          <summary>キャンセルの確認</summary>
+          <p><%= reservation.student.name %>さんの <%= date_time %> の予約をキャンセルしますか？</p>
+          <%= button_to "キャンセルを確定する", reservation_path(reservation), method: :delete %>
+        </details>
+      <% else %>
+        <p>開始済み</p>
+      <% end %>
+    </article>
+  <% end %>
+  <p><%= link_to "公開された時間割を見る", timetables_path %></p>
+  <%= link_to "ホームに戻る", root_path %>
+</section>

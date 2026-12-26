@@ -1,5 +1,6 @@
 <section class="registration">
   <h1>週間レッスン一覧</h1>
+  <p><%= link_to "予約一覧を見る", reservations_path %></p>
   <p><%= @week.school.name %>（日本時間）</p>
   <p>予約受付開始：<%= @week.reservation_starts_at&.in_time_zone("Tokyo")&.strftime("%Y/%m/%d %H:%M") || "未設定" %></p>
   <% if @student %>
