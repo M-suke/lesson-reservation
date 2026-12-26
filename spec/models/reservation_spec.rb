@@ -30,9 +30,9 @@ RSpec.describe Reservation, type: :model do
     Reservation.where(student_id: students.select(:id)).delete_all
     students.delete_all
     Lesson.where(weekly_schedule_id: school.weekly_schedules.select(:id)).delete_all
-    school.weekly_schedules.delete_all
-    school.rooms.delete_all
-    school.users.delete_all
+    WeeklySchedule.where(school_id: school.id).delete_all
+    Room.where(school_id: school.id).delete_all
+    User.where(school_id: school.id).delete_all
     school.destroy!
   end
 
