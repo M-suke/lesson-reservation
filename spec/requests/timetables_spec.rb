@@ -160,4 +160,80 @@ RSpec.describe "予約者の時間割", type: :request do
       expect(response.body).not_to include("残り回数", preview)
     end
   end
+  describe "予約の確定" do
+    let(:student) { member.students.create!(name: "本人") }
+    let(:later) do
+      week.lessons.create!(teacher: teacher, room: lesson.room, capacity: 2,
+        starts_at: lesson.starts_at + 1.day, ends_at: lesson.ends_at + 1.day)
+    end
+
+    def book(target = lesson, who = student)
+      post timetable_reservations_path(week), params: { lesson_id: target.id, student_id: who.id }
+    end
+
+    before do
+      later
+      week.publish!
+      travel_to week.reservation_starts_at
+      login(member)
+      patch student_selection_path, params: { student_id: student.id }
+    end
+
+    it "確認後に予約でき、初回の受講前に別日も予約できる" do
+      post timetable_preview_path(week, lesson)
+      expect(response.body).to include("予約を確定する")
+      expect { book }.to change(Reservation, :count).by(1)
+      follow_redirect!
+      expect(response.body).to include("残席：1人", "残り回数：1回", "予約済み")
+      expect { book(later) }.to change { student.reservations.count }.by(1)
+    end
+
+    it "別の予約者の受講者や選択変更前の受講者で確定できない" do
+      other = school.users.create!(name: "別", role: :member, email: "another@example.com",
+        password: "example123", password_confirmation: "example123")
+      stranger = other.students.create!(name: "別人")
+      expect { book(lesson, stranger) }.not_to change(Reservation, :count)
+      patch student_selection_path, params: { student_id: member.students.create!(name: "子").id }
+      expect { book }.not_to change(Reservation, :count)
+    end
+
+    it "別教室の時間割を指定できない" do
+      other = school.dup
+      other.save!
+      foreign = other.weekly_schedules.create!(week_start_date: monday, published_at: Time.current)
+      post timetable_reservations_path(foreign), params: { lesson_id: lesson.id, student_id: student.id }
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "先生は確定できない" do
+      delete session_path
+      login(teacher)
+      book
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "受付前と開始時刻以降は確定できない" do
+      travel_to week.reservation_starts_at - 1.second
+      expect { book }.not_to change(Reservation, :count)
+      travel_to lesson.starts_at
+      expect { book }.not_to change(Reservation, :count)
+    end
+
+    it "二重送信とDBへの重複登録を防ぐ" do
+      book
+      expect { book }.not_to change(Reservation, :count)
+      expect(flash[:alert]).to include("予約済み")
+      expect { Reservation.create!(student: student, lesson: lesson) }.to raise_error(ActiveRecord::RecordNotUnique)
+    end
+
+    it "同じ週の上限を受講者ごとに判定する" do
+      school.update!(weekly_limit: 1)
+      book
+      expect { book(later) }.not_to change(Reservation, :count)
+      expect(flash[:alert]).to include("上限")
+      child = member.students.create!(name: "子")
+      patch student_selection_path, params: { student_id: child.id }
+      expect { book(later, child) }.to change { child.reservations.count }.by(1)
+    end
+  end
 end

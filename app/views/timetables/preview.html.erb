@@ -4,5 +4,7 @@
   <p><%= @lesson.starts_at.in_time_zone("Tokyo").strftime("%Y/%m/%d %H:%M") %>〜<%= @lesson.ends_at.in_time_zone("Tokyo").strftime("%H:%M") %>（日本時間）</p>
   <p><%= @lesson.teacher.name %> ／ <%= @lesson.room.name %></p>
   <p>まだ予約は確定していません。</p>
+  <%= button_to "予約を確定する", timetable_reservations_path(@week), method: :post,
+                params: { student_id: @student.id, lesson_id: @lesson.id }, class: "primary-action" %>
   <%= link_to "時間割に戻る", timetable_path(@week) %>
 </section>
