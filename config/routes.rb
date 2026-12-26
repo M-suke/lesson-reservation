@@ -11,6 +11,7 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   resources :timetables, only: [ :index, :show ] do
+    resources :reservations, only: :create
     post "lessons/:lesson_id/preview", to: "timetables#preview", as: :preview
   end
   resources :weekly_schedules, only: [ :new, :create, :show ] do

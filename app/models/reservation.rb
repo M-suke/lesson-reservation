@@ -4,6 +4,23 @@ class Reservation < ApplicationRecord
 
   validate :same_school
 
+  def self.book(student, lesson)
+    # 受講者の週上限と枠の定員を、常に同じ順序でロックしてから確認する。
+    student.with_lock do
+      lesson.lock!
+      week = lesson.weekly_schedule
+      next :closed unless lesson.reception_status == :open
+      next :duplicate if lesson.reservations.exists?(student_id: student.id)
+      next :full if lesson.reservations.count >= lesson.capacity
+      next :limit if student.reservations.where(lesson_id: week.lessons.select(:id)).count >= week.school.weekly_limit
+
+      create!(student: student, lesson: lesson)
+      :booked
+    end
+  rescue ActiveRecord::RecordNotUnique
+    :duplicate
+  end
+
   private
 
   def same_school
