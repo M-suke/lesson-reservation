@@ -107,4 +107,60 @@ RSpec.describe "予約一覧と参加者", type: :request do
     get reservations_path
     expect(response.body).to include("予約はありません")
   end
+
+  describe "予約のアクセス制御" do
+    before { reservation }
+
+    it "未ログインでは一覧を閲覧できず、直接取り消しても予約は残る" do
+      get reservations_path
+      expect(response).to redirect_to(new_session_path)
+      expect { delete reservation_path(reservation) }.not_to change { reservation.reload.attributes }
+      expect(response).to redirect_to(new_session_path)
+    end
+
+    shared_examples "管理外の予約" do
+      it "予約一覧に含めず、受講者の選択と予約の取り消しも拒否する" do
+        login(viewer)
+        get reservations_path
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("予約はありません")
+        expect(response.body).not_to include(student.name, reservation_path(reservation))
+
+        patch student_selection_path, params: { student_id: student.id }
+        expect(response).to have_http_status(:not_found)
+        expect { delete reservation_path(reservation) }.not_to change { reservation.reload.attributes }
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    context "同じ教室の別の予約者" do
+      let(:viewer) { account(:member, "別の予約者") }
+
+      include_examples "管理外の予約"
+    end
+
+    context "同じメールアドレスで別教室にログインした予約者" do
+      let(:viewer) do
+        other = school.dup
+        other.save!
+        other.users.create!(role: :member, name: "別教室", email: member.email,
+          password: "example123", password_confirmation: "example123")
+      end
+
+      include_examples "管理外の予約"
+
+      it "別教室の公開済み時間割を開けず、自分の受講者でもその枠には予約できない" do
+        child = viewer.students.create!(name: "別教室の子")
+        login(viewer)
+        patch student_selection_path, params: { student_id: child.id }
+        expect(response).to redirect_to(root_path)
+        get timetable_path(week)
+        expect(response).to have_http_status(:not_found)
+        expect {
+          post timetable_reservations_path(week), params: { lesson_id: lesson.id, student_id: child.id }
+        }.not_to change(Reservation, :count)
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+  end
 end
