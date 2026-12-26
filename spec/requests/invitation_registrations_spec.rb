@@ -44,23 +44,27 @@ RSpec.describe "招待URLからの登録", type: :request do
     expect { register }.to change(User, :count).by(1)
   end
 
+  def expect_unavailable_invitation(fields)
+    original = invitation.reload.attributes
+    get join_path(token: token)
+    expect(response).to have_http_status(:gone)
+    expect(response.body).not_to include(school.name)
+    expect { register(fields) }.not_to change(User, :count)
+    expect(response).to have_http_status(:gone)
+    expect(invitation.reload.attributes).to eq(original)
+  end
+
   it "使用済みURLでは別のアドレスでも登録できない" do
     register
     expect(response).to redirect_to(new_session_path)
-    get join_path(token: token)
-    expect(response).to have_http_status(:gone)
-    expect { register(attributes.merge(email: "other@example.com")) }.not_to change(User, :count)
-    expect(response).to have_http_status(:gone)
+    expect_unavailable_invitation(attributes.merge(email: "other@example.com"))
   end
 
   it "フォーム表示後に期限を過ぎても登録できない" do
     get join_path(token: token)
     expect(response).to have_http_status(:ok)
     invitation.update!(expires_at: 1.minute.ago)
-    expect { register }.not_to change(User, :count)
-    expect(response).to have_http_status(:gone)
-    get join_path(token: token)
-    expect(response).to have_http_status(:gone)
+    expect_unavailable_invitation(attributes)
   end
 
   it "無効なトークンでは登録画面を表示しない" do
