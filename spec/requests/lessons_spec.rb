@@ -30,6 +30,24 @@ RSpec.describe "レッスン枠の登録・編集・削除", type: :request do
     post weekly_schedule_lessons_path(schedule), params: { lesson: fields.merge(overrides) }
   end
 
+  it "下書きの最後の枠を削除すると公開できず、再登録すれば公開できる" do
+    login_as(:teacher)
+    submit
+    slot = schedule.lessons.sole
+    delete weekly_schedule_lesson_path(schedule, slot), params: { version: slot.updated_at.iso8601(6) }
+    expect(schedule.lessons.reload).to be_empty
+
+    patch publish_weekly_schedule_path(schedule)
+    expect(flash[:alert]).to include("先にレッスン枠を登録")
+    expect(schedule.reload).to have_attributes(published_at: nil, reservation_starts_at: nil)
+
+    submit(capacity: 4)
+    patch publish_weekly_schedule_path(schedule)
+    expect(schedule.reload.published_at).to be_present
+    expect(schedule.reservation_starts_at).to be_present
+    expect(schedule.lessons.sole.capacity).to eq(4)
+  end
+
   it "同じ教室の別の先生を選んで登録し、日本時間の日付と時刻で表示する" do
     login_as(:teacher)
     other.rooms.create!(name: "西専用")

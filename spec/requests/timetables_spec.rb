@@ -160,6 +160,7 @@ RSpec.describe "予約者の時間割", type: :request do
       expect(response.body).not_to include("残り回数", preview)
     end
   end
+
   describe "予約の確定" do
     let(:student) { member.students.create!(name: "本人") }
     let(:later) do
@@ -177,6 +178,67 @@ RSpec.describe "予約者の時間割", type: :request do
       travel_to week.reservation_starts_at
       login(member)
       patch student_selection_path, params: { student_id: student.id }
+    end
+
+    it "公開後に教室の受付を翌日に変更しても案内済みの時刻ちょうどに予約できる" do
+      opening = Time.utc(2026, 12, 23, 11)
+      travel_to opening - 1.hour
+      school.update!(reservation_day: 4, reservation_time: "21:00")
+      expect(week.reload.reservation_starts_at).to eq(opening)
+
+      travel_to opening - 1.second
+      get timetable_path(week)
+      expect(response.body).to include("2026/12/23 20:00", "受付開始前")
+      expect { book }.not_to change(Reservation, :count)
+
+      travel_to opening
+      get timetable_path(week)
+      expect(response.body).to include("予約内容を確認する")
+      expect { book }.to change { student.reservations.count }.by(1)
+    end
+
+    it "確認画面を開いた後に満席になれば確定せず、別の枠は予約できる" do
+      post timetable_preview_path(week, lesson)
+      expect(response.body).to include("予約を確定する")
+      2.times do |i|
+        Reservation.create!(lesson: lesson, student: member.students.create!(name: "家族#{i}"))
+      end
+      expect { book }.not_to change(Reservation, :count)
+      expect(flash[:alert]).to include("満席")
+      expect(student.reservations).to be_empty
+      expect { book(later) }.to change { student.reservations.count }.by(1)
+    end
+
+    it "満席の枠を取り消すと本人の残り回数と席だけが戻り、同じ枠を再予約できる" do
+      child = member.students.create!(name: "子")
+      Reservation.create!(student: child, lesson: lesson)
+      book
+      book(later)
+      get timetable_path(week)
+      expect(response.body).to include("満席", "本人さんのこの週の残り回数：0回")
+
+      target = student.reservations.find_by!(lesson: lesson)
+      expect { delete reservation_path(target) }.to change { lesson.reservations.count }.from(2).to(1)
+      get timetable_path(week)
+      expect(response.body).to include("本人さんのこの週の残り回数：1回", timetable_preview_path(week, lesson))
+      patch student_selection_path, params: { student_id: child.id }
+      get timetable_path(week)
+      expect(response.body).to include("子さんのこの週の残り回数：1回", "予約済み")
+
+      patch student_selection_path, params: { student_id: student.id }
+      expect { book }.to change { lesson.reservations.count }.from(1).to(2)
+      expect(lesson.reservations.pluck(:student_id)).to contain_exactly(child.id, student.id)
+      get timetable_path(week)
+      expect(response.body).to include("満席", "本人さんのこの週の残り回数：0回")
+    end
+
+    it "開始後も予約を残し、週の残り回数を戻さない" do
+      book
+      travel_to lesson.starts_at + 1.second
+      target = student.reservations.sole
+      expect { delete reservation_path(target) }.not_to change { target.reload.attributes }
+      get timetable_path(week)
+      expect(response.body).to include("本人さんのこの週の残り回数：1回", "予約済み")
     end
 
     it "確認後に予約でき、初回の受講前に別日も予約できる" do
