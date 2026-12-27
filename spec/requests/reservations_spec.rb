@@ -32,6 +32,46 @@ RSpec.describe "予約一覧と参加者", type: :request do
     week.publish!
   end
 
+  def check_list(path)
+    Bullet.enable = true
+    Bullet.raise = true
+    get path
+    expect(response).to have_http_status(:ok)
+  ensure
+    Bullet.raise = false
+    Bullet.enable = false
+  end
+
+  context "複数枠の一覧でN+1が発生しないこと" do
+    before do
+      reservation
+      second = week.lessons.create!(teacher: account(:teacher, "山田先生"), room: school.rooms.create!(name: "第二室"),
+        capacity: 2, starts_at: lesson.ends_at, ends_at: lesson.ends_at + 1.hour)
+      Reservation.create!(student: member.students.create!(name: "子ども"), lesson: second)
+    end
+
+    it "週間レッスンに両方の講師・会場と残席を表示する" do
+      login(member)
+      patch student_selection_path, params: { student_id: student.id }
+      check_list(timetable_path(week))
+      expect(response.body).to include("先生 ／ 第一室", "山田先生 ／ 第二室")
+      expect(response.body.scan("残席：1人").size).to eq(2)
+    end
+
+    it "予約一覧に親子それぞれの予約を表示する" do
+      login(member)
+      check_list(reservations_path)
+      expect(response.body).to include("本人さん", "子どもさん", "第一室", "第二室", "山田先生")
+    end
+
+    it "当日の参加者一覧に各枠の受講者を表示する" do
+      login(teacher)
+      check_list(participants_path)
+      expect(response.body).to include("本人", "子ども", "第一室", "第二室", "山田先生")
+      expect(response.body.scan("参加者：1人").size).to eq(2)
+    end
+  end
+
   it "管理する全員を日本時間の日時順に表示し、他人の予約は操作できない" do
     Reservation.create!(student: member.students.create!(name: "子ども"), lesson: slot(1))
     reservation
