@@ -34,12 +34,11 @@ RSpec.describe "予約一覧と参加者", type: :request do
 
   def check_list(path)
     Bullet.enable = true
-    Bullet.start_request
+    Bullet.raise = true
     get path
     expect(response).to have_http_status(:ok)
-    expect(Bullet.notification?).to be(false), -> { Bullet.warnings.inspect }
   ensure
-    Bullet.end_request
+    Bullet.raise = false
     Bullet.enable = false
   end
 
