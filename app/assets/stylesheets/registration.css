@@ -36,3 +36,41 @@
   color: inherit;
 }
 .registration .field_with_errors input { border-color: #922c23; }
+
+
+@media (max-width: 40rem) {
+  .home article, .registration {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .home article form:has(select) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home article form :is(select, input[type="submit"]),
+  .registration .button_to button, .registration summary {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: .65rem;
+    font: inherit;
+    white-space: normal;
+  }
+
+  .registration article {
+    padding-block: 1rem;
+    border-top: 1px solid #b8d4d0;
+  }
+
+  .registration .button_to button, .registration summary {
+    border: 1px solid currentColor;
+    border-radius: .5rem;
+    background: white;
+    color: #07665e;
+    cursor: pointer;
+  }
+
+  .registration .button_to { margin-bottom: 1.5rem; }
+  .registration details .button_to button { color: #922c23; }
+}
