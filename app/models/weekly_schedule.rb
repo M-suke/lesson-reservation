@@ -10,10 +10,7 @@ class WeeklySchedule < ApplicationRecord
   end
 
   def planned_start
-    # 日曜は0。対象週の前の月曜から0〜6日進める。
-    date = week_start_date - 7 + (school.reservation_day - 1) % 7
-    clock = school.reservation_time
-    Time.find_zone!("Tokyo").local(date.year, date.month, date.day, clock.hour, clock.min)
+    school.reservation_start_for(week_start_date)
   end
 
   def publish!
